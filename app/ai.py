@@ -1,7 +1,7 @@
 """The two AI calls the app makes. AI=offline swaps in a free stand-in for tests."""
+import hashlib
 import os
 import re
-import zlib
 
 DIMENSIONS = 768
 RULES = """You answer questions about Pradeep G's work, using only the passages you are given.
@@ -39,9 +39,12 @@ class Offline:
 
     def embed(self, text, question=False):
         vector = [0.0] * DIMENSIONS
-        for word in re.findall(r"[a-z0-9]+", text.lower()):
-            if word not in self.SKIP:
-                vector[zlib.crc32(word.rstrip("s").encode()) % DIMENSIONS] += 1.0
+        for word in set(re.findall(r"[a-z0-9]+", text.lower())) - self.SKIP:
+            # Spread each word over 32 places, so two words can never look the same by accident.
+            digest = hashlib.shake_256(word.rstrip("s").encode()).digest(64)
+            for n in range(0, 64, 2):
+                place = int.from_bytes(digest[n:n + 2], "big")
+                vector[(place >> 1) % DIMENSIONS] += 1.0 if place & 1 else -1.0
         return vector
 
     def answer(self, question, passages):
