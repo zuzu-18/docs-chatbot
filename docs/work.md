@@ -10,7 +10,7 @@ He set up point-in-time recovery for a production PostgreSQL database with WAL-G
 
 ## Cloud costs
 
-He replaced 14 load balancers with one NGINX ingress, saving about 22,500 rupees a month. He also cut the Kubernetes cluster from 6 nodes to 3 by correcting CPU requests and autoscaling.
+He replaced 14 load balancers with one NGINX ingress, saving about 22,500 rupees a month. He also cut the Kubernetes cluster from 6 nodes to 3 by correcting CPU requests and autoscaling, and moving non-core work to other servers.
 
 ## Deploy pipeline
 

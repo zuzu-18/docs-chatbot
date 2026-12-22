@@ -45,9 +45,10 @@ def ask(q: Question, request: Request):
             raise HTTPException(429, "The daily limit has been reached. Please come back tomorrow.")
         found = store.search(model.embed(q.question, question=True), MAX_DISTANCE)
         if not found:  # Nothing relevant, so the language model is not called at all.
-            return {"answer": UNKNOWN, "sources": []}
+            return {"answer": UNKNOWN, "sources": [], "notes": []}
         answer = model.answer(q.question, [f"{title}\n{body}" for title, body in found])
-        return {"answer": answer or UNKNOWN, "sources": [title for title, _ in found]}
+        return {"answer": answer or UNKNOWN, "sources": [title for title, _ in found],
+                "notes": [{"title": title, "text": body} for title, body in found]}
     except HTTPException:
         raise
     except Exception:

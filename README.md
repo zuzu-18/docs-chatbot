@@ -1,9 +1,9 @@
 # Docs chatbot
 
-Answers questions about my work from the notes in `docs/`, and shows where each answer was found.
+Answers questions about my work from the notes in `docs/`, and shows the notes each answer came from.
 
 ```
- question --> limits --> embedding --> pgvector search --> Gemini --> answer + sources
+ question --> limits --> embedding --> pgvector search --> Gemini --> answer + notes used
                                              |
                                              +-- nothing relevant: "I don't know", and Gemini is not called
 ```

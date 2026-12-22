@@ -35,11 +35,12 @@ def test_finds_the_right_passage(question, source, fact):
     reply = ask(question).json()
     assert reply["sources"][0] == source
     assert fact in reply["answer"]
+    assert reply["notes"][0]["title"] == source and fact in reply["notes"][0]["text"]
 
 
 def test_unrelated_question_never_reaches_the_model(monkeypatch):
     monkeypatch.setattr(main.model, "answer", lambda *a: pytest.fail("the model was called"))
-    assert ask("banana pancake recipe please").json() == {"answer": main.UNKNOWN, "sources": []}
+    assert ask("banana pancake recipe please").json() == {"answer": main.UNKNOWN, "sources": [], "notes": []}
 
 
 def test_daily_limit_holds_under_parallel_questions():
