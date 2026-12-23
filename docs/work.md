@@ -22,7 +22,7 @@ He shipped to production about 20 times between July and December 2026. He has w
 
 ## Self-hosted tools
 
-He runs tools that others rent: Qdrant in place of a paid cloud plan, Harbor in place of Google Artifact Registry, and Vaultwarden as the password manager. PostgreSQL replaced Cloud SQL. Redmine was used in place of Jira until it was retired.
+He ran tools that others rent: Qdrant in place of a paid cloud plan, Harbor in place of Google Artifact Registry, and Vaultwarden as the password manager. PostgreSQL replaced Cloud SQL. Redmine was used in place of Jira until it was retired.
 
 ## Security
 
@@ -30,7 +30,7 @@ He cut critical findings from 124 to 4 across 40 website containers, and patched
 
 ## Domains and access
 
-He removed 190 unused DNS records in Cloudflare. He limits some apps to one network, one country or approved email addresses, and has moved domains and name servers without losing records.
+He removed 190 unused DNS records in Cloudflare. He limited some apps to one network, one country or approved email addresses, and moved domains and name servers without losing records.
 
 ## Monitoring
 
@@ -38,4 +38,4 @@ He set up Prometheus, Grafana, Loki and Alertmanager, with Discord alerts for up
 
 ## IT support
 
-He administers Microsoft 365, Entra ID, Google Workspace and Zoho, and sets up developer machines with Ansible.
+He administered Microsoft 365, Entra ID, Google Workspace and Zoho, and set up developer machines with Ansible.

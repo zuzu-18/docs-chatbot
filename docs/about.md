@@ -16,4 +16,4 @@ Google Cloud, AWS, Kubernetes, Docker, Helm, Argo Rollouts, Terraform, Ansible, 
 
 ## AI tools
 
-He uses Cursor, Claude Code, Codex and Antigravity, with human approval before anything reaches production. He has compared Gemini, ChatGPT, Kimi and Sarvam, and manages keys, usage and subscriptions for Anthropic, OpenAI and OpenRouter.
+He uses Cursor, Claude Code, Codex and Antigravity, with human approval before anything reaches production. He has compared Gemini, ChatGPT, Kimi and Sarvam, and has managed keys, usage and subscriptions for Anthropic, OpenAI and OpenRouter.

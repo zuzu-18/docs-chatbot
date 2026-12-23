@@ -41,11 +41,11 @@ SUGGEST = {
     "Work results: Cloud costs": "How did he cut cloud costs?",
     "Work results: Deploy pipeline": "What does his deploy pipeline do?",
     "Work results: Going live": "What does he do after going live?",
-    "Work results: Self-hosted tools": "What does he self-host?",
+    "Work results: Self-hosted tools": "What has he self-hosted?",
     "Work results: Security": "How did he improve security?",
-    "Work results: Domains and access": "How does he control who can open an app?",
+    "Work results: Domains and access": "How did he control who could open an app?",
     "Work results: Monitoring": "What monitoring does he use?",
-    "Work results: IT support": "What IT systems does he manage?",
+    "Work results: IT support": "What IT systems has he managed?",
 }
 START = ["About Pradeep: Experience", "Work results: Cloud costs", "Projects: High-availability PostgreSQL",
          "Work results: Slow search", "About Pradeep: Skills", "Projects: Docs chatbot", "About Pradeep"]
