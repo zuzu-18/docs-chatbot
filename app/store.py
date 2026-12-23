@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS usage (day date PRIMARY KEY, questions int NOT NULL);
 
 
 def connect():
-    return psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5)
+    return psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=15)
 
 
 def split(text):

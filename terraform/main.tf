@@ -5,10 +5,6 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 8.0"
     }
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.6"
-    }
   }
 }
 
@@ -24,45 +20,13 @@ data "google_project" "this" {}
 resource "google_project_service" "api" {
   for_each = toset([
     "aiplatform", "artifactregistry", "billingbudgets", "iam", "iamcredentials", "run",
-    "secretmanager", "sqladmin", "sts",
+    "secretmanager", "sts",
   ])
   service            = "${each.key}.googleapis.com"
   disable_on_destroy = false
 }
 
-# Database. This is the only part that costs money while nobody uses the chatbot.
-resource "google_sql_database_instance" "db" {
-  name                = "chatbot"
-  database_version    = "POSTGRES_17"
-  region              = var.region
-  deletion_protection = false # everything in it can be rebuilt from docs/
-
-  settings {
-    edition = "ENTERPRISE"
-    tier    = "db-f1-micro"
-    ip_configuration {
-      ssl_mode = "ENCRYPTED_ONLY" # no authorized networks, so only the Cloud SQL connector gets in
-    }
-  }
-  depends_on = [google_project_service.api]
-}
-
-resource "google_sql_database" "chatbot" {
-  name     = "chatbot"
-  instance = google_sql_database_instance.db.name
-}
-
-resource "random_password" "db" {
-  length  = 32
-  special = false
-}
-
-resource "google_sql_user" "app" {
-  name     = "app"
-  instance = google_sql_database_instance.db.name
-  password = random_password.db.result
-}
-
+# The database is outside Google Cloud, so only its address is kept here
 resource "google_secret_manager_secret" "db" {
   secret_id = "chatbot-database-url"
   replication {
@@ -73,7 +37,7 @@ resource "google_secret_manager_secret" "db" {
 
 resource "google_secret_manager_secret_version" "db" {
   secret      = google_secret_manager_secret.db.id
-  secret_data = "postgresql://app:${random_password.db.result}@/chatbot?host=/cloudsql/${google_sql_database_instance.db.connection_name}"
+  secret_data = var.database_url
 }
 
 # The app's own identity, with only what it needs
@@ -83,10 +47,9 @@ resource "google_service_account" "app" {
 }
 
 resource "google_project_iam_member" "app" {
-  for_each = toset(["roles/aiplatform.user", "roles/cloudsql.client"])
-  project  = var.project_id
-  role     = each.key
-  member   = google_service_account.app.member
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = google_service_account.app.member
 }
 
 resource "google_secret_manager_secret_iam_member" "app" {
@@ -153,16 +116,6 @@ resource "google_cloud_run_v2_service" "app" {
           }
         }
       }
-      volume_mounts {
-        name       = "cloudsql"
-        mount_path = "/cloudsql"
-      }
-    }
-    volumes {
-      name = "cloudsql"
-      cloud_sql_instance {
-        instances = [google_sql_database_instance.db.connection_name]
-      }
     }
   }
 
@@ -204,16 +157,6 @@ resource "google_cloud_run_v2_job" "ingest" {
               version = "latest"
             }
           }
-        }
-        volume_mounts {
-          name       = "cloudsql"
-          mount_path = "/cloudsql"
-        }
-      }
-      volumes {
-        name = "cloudsql"
-        cloud_sql_instance {
-          instances = [google_sql_database_instance.db.connection_name]
         }
       }
     }

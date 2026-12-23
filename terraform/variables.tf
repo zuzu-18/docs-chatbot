@@ -3,6 +3,16 @@ variable "project_id" {
   description = "Google Cloud project to use"
 }
 
+variable "database_url" {
+  type        = string
+  sensitive   = true
+  description = "Connection string of a PostgreSQL database with pgvector, starting with postgresql://"
+  validation {
+    condition     = startswith(var.database_url, "postgresql://") && strcontains(var.database_url, "sslmode=")
+    error_message = "Use a postgresql:// address that ends with ?sslmode=require."
+  }
+}
+
 variable "region" {
   type    = string
   default = "us-central1"
@@ -16,8 +26,7 @@ variable "daily_questions" {
 
 variable "monthly_budget" {
   type        = number
-  default     = 15
-  description = "Budget for alerts, in the currency of the billing account"
+  description = "Send budget alerts at this amount per month, in your billing currency, such as 500 for rupees"
 }
 
 variable "github_repository" {

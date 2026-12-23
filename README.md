@@ -11,7 +11,7 @@ Answers questions about my work from the notes in `docs/`, and shows the notes e
 | Part | Choice |
 |---|---|
 | API and page | Cloud Run, FastAPI |
-| Search | PostgreSQL with pgvector on Cloud SQL |
+| Search | PostgreSQL with pgvector, on [Neon](https://neon.com)'s free plan or any other host |
 | Models | `gemini-3.5-flash-lite` and `gemini-embedding-2` on Google Cloud |
 | Infrastructure | Terraform |
 | CI/CD | GitHub Actions, signed in with Workload Identity Federation |
@@ -24,7 +24,7 @@ Answers questions about my work from the notes in `docs/`, and shows the notes e
 - No API key: the app signs in as its own service account, which can only use the models, its database and one secret.
 - The model is told to answer only from the notes, and to ignore instructions inside a question.
 
-**Cost:** Cloud SQL is billed for as long as it exists, even with no visitors. Everything else is close to free when idle. Run `terraform destroy` when you are done.
+**Cost:** close to free while nobody uses it. Cloud Run scales to zero, and the free database sleeps after five idle minutes, so the first question after a break takes a little longer. It used to run on Cloud SQL, which is billed for as long as it exists.
 
 **Status:** search, limits, errors and the container are tested on every push against a real PostgreSQL with pgvector. Those tests use a stand-in for Gemini, so real answers have not been tested, and it has not been deployed yet. After the first deploy, check a few related and unrelated questions and adjust `MAX_DISTANCE` in `app/main.py`: lower is stricter.
 
@@ -42,7 +42,10 @@ The offline mode returns the best matching note instead of a written answer.
 
 ## Deploy
 
-You need a Google Cloud project with billing turned on, `gcloud` and Terraform.
+You need:
+
+- A Google Cloud project with billing turned on. Cloud Shell already has `gcloud` and Terraform.
+- A PostgreSQL database that offers pgvector. On Neon, create a project and copy its connection string.
 
 ```bash
 gcloud auth application-default login
@@ -50,6 +53,8 @@ cd terraform
 terraform init
 terraform apply -var project_id=YOUR_PROJECT_ID
 ```
+
+Terraform asks for the connection string and a monthly amount for budget alerts. The string is a password: it is kept in Secret Manager and in your local Terraform state, so never commit either.
 
 Add the printed values in GitHub under Settings, Secrets and variables, Actions, Variables. The next push to `main` builds the image, loads the notes and deploys the chatbot.
 
