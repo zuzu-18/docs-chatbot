@@ -99,13 +99,14 @@ def test_suggestions_skip_what_was_asked():
 
 def test_an_answer_missing_from_the_notes_is_said_politely(monkeypatch):
     monkeypatch.setattr(main.model, "answer", lambda *a: ai.NOT_FOUND)
-    reply = ask("Where did he study?").json()
+    reply = ask("How fast is the database failover?").json()
     assert reply["answer"] == talk.NOT_IN_NOTES and reply["notes"] == [] and len(reply["next"]) == 3
 
 
 def test_a_follow_up_finds_the_notes_of_the_question_before():
-    history = [{"question": "Which university did he study at?", "answer": "Annamalai University."}]
-    reply = client.post("/ask", json={"question": "tell me more please", "history": history}).json()
+    history = [{"question": "Which Computer Science Engineering degree did he take at Annamalai University?",
+                "answer": "A B.E."}]
+    reply = client.post("/ask", json={"question": "tell me more", "history": history}).json()
     assert "About Pradeep: Education" in reply["sources"]
     assert client.post("/ask", json={"question": "more", "history": history * 4}).status_code == 422
 
