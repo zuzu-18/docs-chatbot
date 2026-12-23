@@ -60,6 +60,13 @@ def test_visitor_limit_cannot_be_dodged_with_a_fake_address():
     assert ask("Where did he study?", "2.2.2.2").status_code == 200
 
 
+def test_countries_the_free_tier_excludes_are_refused():
+    def code(country):
+        return client.post("/ask", json={"question": "Where did he study?"},
+                           headers={"X-Vercel-IP-Country": country}).status_code
+    assert [code(c) for c in ("DE", "GB", "CH", "IN", "US")] == [451, 451, 451, 200, 200]
+
+
 def test_long_or_empty_questions_are_refused():
     assert ask("x" * 301).status_code == 422
     assert ask("").status_code == 422

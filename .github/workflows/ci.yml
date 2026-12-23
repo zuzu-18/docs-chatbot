@@ -26,6 +26,8 @@ jobs:
       - run: python -m pytest -q
       - name: Check that the Google client accepts our calls
         run: python -c "from google import genai; from google.genai import types; types.EmbedContentConfig(output_dimensionality=768); types.GenerateContentConfig(system_instruction='x', max_output_tokens=1024); genai.Client(enterprise=True, project='p', location='global', credentials=__import__('google.auth.credentials', fromlist=['x']).AnonymousCredentials())"
+      - name: Load the app the way Vercel does, with a made-up key
+        run: GEMINI_API_KEY=made-up python -c "from index import app; from app.main import model; assert app.routes and not model.client.vertexai"
       - name: Ask the real container a question
         run: |
           docker build -q -t docs-chatbot .

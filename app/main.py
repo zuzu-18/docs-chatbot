@@ -12,6 +12,9 @@ from . import ai, store
 DAILY_LIMIT = int(os.environ.get("DAILY_LIMIT", 200))
 PER_MINUTE = int(os.environ.get("PER_MINUTE", 6))
 MAX_DISTANCE = float(os.environ.get("MAX_DISTANCE", 0.5))
+# Google's terms do not allow the free tier to serve visitors in the EEA, Switzerland or the UK.
+FREE_TIER_EXCLUDES = set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE "
+                         "IS LI NO CH GB".split())
 UNKNOWN = "I don't know. I can only answer questions about Pradeep's work and projects."
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -23,8 +26,15 @@ class Question(BaseModel):
     question: str = Field(min_length=3, max_length=300)
 
 
+def check_country(request):
+    # Vercel adds this header. It is missing elsewhere, where the free tier is not used.
+    if request.headers.get("x-vercel-ip-country", "") in FREE_TIER_EXCLUDES:
+        raise HTTPException(451, "The assistant isn't available in your country. The notes are on GitHub, "
+                                 "at github.com/zuzu-18/docs-chatbot.")
+
+
 def limit_visitor(request):
-    # Cloud Run adds the real address last. Anything before it can be faked.
+    # Vercel and Cloud Run put the real address last. Anything before it can be faked.
     visitor = request.headers.get("x-forwarded-for", request.client.host).split(",")[-1].strip()
     now = time.monotonic()
     for key in [k for k, v in recent.items() if v[-1] < now - 60]:
@@ -39,6 +49,7 @@ def limit_visitor(request):
 
 @app.post("/ask")
 def ask(q: Question, request: Request):
+    check_country(request)
     limit_visitor(request)
     try:
         if not store.take_question(DAILY_LIMIT):

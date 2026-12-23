@@ -10,23 +10,23 @@ Answers questions about my work from the notes in `docs/`, and shows the notes e
 
 | Part | Choice |
 |---|---|
-| API and page | Cloud Run, FastAPI |
-| Search | PostgreSQL with pgvector, on [Neon](https://neon.com)'s free plan or any other host |
-| Models | `gemini-3.5-flash-lite` and `gemini-embedding-2` on Google Cloud |
-| Infrastructure | Terraform |
-| CI/CD | GitHub Actions, signed in with Workload Identity Federation |
+| API and page | FastAPI on Vercel |
+| Search | PostgreSQL with pgvector, on [Neon](https://neon.com)'s free plan |
+| Models | `gemini-3.5-flash-lite` and `gemini-embedding-2`, on Google's free tier |
+| Tests | GitHub Actions, with a real PostgreSQL and the real container |
 
-## Keeping the bill and the answers under control
+It also runs on Google Cloud: `terraform/` sets up Cloud Run, Secret Manager and a GitHub login without a stored key. That version is validated on every push but is not deployed.
 
-- 200 questions a day in total and 6 a minute per visitor, both adjustable.
-- One Cloud Run instance at most.
-- Budget emails at 50%, 90% and 100%. A budget only warns; the daily limit is what stops spending on the models.
-- No API key: the app signs in as its own service account, which can only use the models, its database and one secret.
+## Limits
+
+- 200 questions a day in total. The count is in PostgreSQL, so it holds however many copies of the app run.
+- About 6 questions a minute per visitor. Each copy of the app counts for itself, so this one is approximate.
+- Unrelated questions stop at the search and never reach the language model.
 - The model is told to answer only from the notes, and to ignore instructions inside a question.
+- On the free tier, Google may use questions and answers to improve its products. The page asks visitors to leave out anything private.
+- Google does not allow the free tier to serve visitors in the EEA, Switzerland or the UK, so the app declines questions from there.
 
-**Cost:** close to free while nobody uses it. Cloud Run scales to zero, and the free database sleeps after five idle minutes, so the first question after a break takes a little longer. It used to run on Cloud SQL, which is billed for as long as it exists.
-
-**Status:** search, limits, errors and the container are tested on every push against a real PostgreSQL with pgvector. Those tests use a stand-in for Gemini, so real answers have not been tested, and it has not been deployed yet. After the first deploy, check a few related and unrelated questions and adjust `MAX_DISTANCE` in `app/main.py`: lower is stricter.
+**Status:** search, limits, errors and the container are tested on every push. Those tests use a stand-in for Gemini.
 
 ## Run it locally, without Google
 
@@ -42,10 +42,16 @@ The offline mode returns the best matching note instead of a written answer.
 
 ## Deploy
 
-You need:
+You need a PostgreSQL database that offers pgvector, and a [Gemini API key](https://aistudio.google.com/api-keys). Both have free plans.
 
-- A Google Cloud project with billing turned on. Cloud Shell already has `gcloud` and Terraform.
-- A PostgreSQL database that offers pgvector. On Neon, create a project and copy its connection string.
+1. Put `DATABASE_URL` and `GEMINI_API_KEY` in your shell and load the notes with `python -m app.ingest`. Run it again whenever `docs/` changes.
+2. Import the repository in Vercel, add the same two values as environment variables, and deploy.
+
+Both values are secrets, so never commit them. After the first deploy, ask a few related and unrelated questions and adjust `MAX_DISTANCE` in `app/main.py`: lower is stricter.
+
+### On Google Cloud instead
+
+This needs a project with billing turned on.
 
 ```bash
 gcloud auth application-default login
@@ -54,9 +60,7 @@ terraform init
 terraform apply -var project_id=YOUR_PROJECT_ID
 ```
 
-Terraform asks for the connection string and a monthly amount for budget alerts. The string is a password: it is kept in Secret Manager and in your local Terraform state, so never commit either.
-
-Add the printed values in GitHub under Settings, Secrets and variables, Actions, Variables. The next push to `main` builds the image, loads the notes and deploys the chatbot.
+Terraform asks for the connection string and a monthly amount for budget alerts. Add the values it prints in GitHub under Settings, Secrets and variables, Actions, Variables. The next push to `main` deploys it, signed in as a service account with no API key.
 
 ## Use your own notes
 
