@@ -30,4 +30,4 @@ Checks his websites and the latest test result of each project whenever the page
 
 ## Docs chatbot
 
-This assistant. It finds the right notes with PostgreSQL and pgvector, and Gemini writes the answer. Code: github.com/zuzu-18/docs-chatbot
+This assistant. It finds the right notes with PostgreSQL and pgvector, and Gemini writes the answer. It is live at docs-chatbot-woad.vercel.app, on Vercel with a Neon database. Code: github.com/zuzu-18/docs-chatbot

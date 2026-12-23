@@ -1,6 +1,6 @@
 # Docs chatbot
 
-Answers questions about my work from the notes in `docs/`, and shows the notes each answer came from.
+Answers questions about my work from the notes in `docs/`, and shows the notes each answer came from. **Try it: https://docs-chatbot-woad.vercel.app**
 
 ```
  question --> limits --> embedding --> pgvector search --> Gemini --> answer + notes used
