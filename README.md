@@ -17,9 +17,12 @@ Answers questions about my work from the notes in `docs/`, and shows the notes e
 
 It also runs on Google Cloud: `terraform/` sets up Cloud Run, Secret Manager and a GitHub login without a stored key. That version is validated on every push but is not deployed.
 
-## Limits
+## How it behaves
 
 - 200 questions a day in total. The count is in PostgreSQL, so it holds however many copies of the app run.
+- Greetings and thanks get a ready-made reply, without the database or the model.
+- Follow-ups work: the last three questions and answers are sent along. Chats are saved only in the visitor's browser.
+- Every answer suggests up to three questions the notes can answer. They are in `app/talk.py`, one per note.
 - About 6 questions a minute per visitor. Each copy of the app counts for itself, so this one is approximate.
 - Unrelated questions stop at the search and never reach the language model.
 - The model is told to answer only from the notes, and to ignore instructions inside a question.
@@ -64,4 +67,4 @@ Terraform asks for the connection string and a monthly amount for budget alerts.
 
 ## Use your own notes
 
-Replace the Markdown files in `docs/`. Each needs one `#` title, and every `##` section becomes one searchable passage. The page's title and example questions are in `app/static/index.html`, and the instructions for the model are in `app/ai.py`.
+Replace the Markdown files in `docs/`. Each needs one `#` title, and every `##` section becomes one searchable passage. Then give each section a question in `app/talk.py`; a test checks that none is missing. The page is in `app/static/`, and the instructions for the model are in `app/ai.py`.

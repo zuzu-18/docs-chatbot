@@ -8,7 +8,7 @@ os.environ["MAX_DISTANCE"] = "0.85"
 import pytest
 from fastapi.testclient import TestClient
 
-from app import main, store
+from app import ai, main, store, talk
 
 client = TestClient(main.app)
 
@@ -40,7 +40,7 @@ def test_finds_the_right_passage(question, source, fact):
 
 def test_unrelated_question_never_reaches_the_model(monkeypatch):
     monkeypatch.setattr(main.model, "answer", lambda *a: pytest.fail("the model was called"))
-    assert ask("banana pancake recipe please").json() == {"answer": main.UNKNOWN, "sources": [], "notes": []}
+    assert ask("banana pancake recipe please").json()["answer"] == talk.CANNOT
 
 
 def test_daily_limit_holds_under_parallel_questions():
@@ -70,6 +70,44 @@ def test_countries_the_free_tier_excludes_are_refused():
 def test_long_or_empty_questions_are_refused():
     assert ask("x" * 301).status_code == 422
     assert ask("").status_code == 422
+    assert ask("   ").status_code == 422
+
+
+@pytest.mark.parametrize("text, part", [
+    ("hi", "Pradeep's chatbot"), ("Hii!", "Pradeep's chatbot"), ("hi e", "Pradeep's chatbot"), ("how are you?", "doing well"),
+    ("who are you", "not Pradeep himself"), ("ok thanks", "welcome"), ("bye", "Bye!"), ("What can you do?", "Kubernetes")])
+def test_small_talk_is_answered_without_the_database_or_the_model(monkeypatch, text, part):
+    monkeypatch.setattr(store, "connect", lambda: pytest.fail("the database was used"))
+    reply = ask(text).json()
+    assert part in reply["answer"] and len(reply["next"]) == 3
+
+
+@pytest.mark.parametrize("text", ["hi, where did he study?", "good projects he built", "what is his role", "help desk experience"])
+def test_real_questions_are_not_taken_for_small_talk(text):
+    assert talk.small_talk(text) is None
+
+
+def test_every_note_has_a_suggestion_and_no_suggestion_is_stale():
+    with store.connect() as db:
+        assert {t for t, in db.execute("SELECT title FROM passages")} == set(talk.SUGGEST)
+
+
+def test_suggestions_skip_what_was_asked():
+    asked = [talk.SUGGEST[t] for t in talk.START[:3]]
+    assert not set(talk.suggest(talk.START, asked)) & set(asked)
+
+
+def test_an_answer_missing_from_the_notes_is_said_politely(monkeypatch):
+    monkeypatch.setattr(main.model, "answer", lambda *a: ai.NOT_FOUND)
+    reply = ask("Where did he study?").json()
+    assert reply["answer"] == talk.NOT_IN_NOTES and reply["notes"] == [] and len(reply["next"]) == 3
+
+
+def test_a_follow_up_finds_the_notes_of_the_question_before():
+    history = [{"question": "Which university did he study at?", "answer": "Annamalai University."}]
+    reply = client.post("/ask", json={"question": "tell me more please", "history": history}).json()
+    assert "About Pradeep: Education" in reply["sources"]
+    assert client.post("/ask", json={"question": "more", "history": history * 4}).status_code == 422
 
 
 def test_errors_do_not_leak_details(monkeypatch):
