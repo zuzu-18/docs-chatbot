@@ -5,7 +5,7 @@ const button = (text, run, cls = '') => Object.assign(el('button', text, cls), {
 const clock = at => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const MARK = '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M5.6 5.6l12.8 12.8"/><path d="M18.4 5.6L5.6 18.4"/></svg>';
 const BIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
-const IDEAS = ['What is his current role?', 'How did he cut cloud costs?', 'Which AI tools does he use?', 'How can I contact him?'];
+const IDEAS = ['Where has he worked?', 'How did he cut cloud costs?', 'Which AI tools does he use?', 'How can I contact him?'];
 
 // Chats are kept only in this browser. A chat is { id, at, items: [{ question, at, answer, seconds, notes, next, failed }] }.
 const load = () => {

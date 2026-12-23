@@ -4,7 +4,7 @@ Pradeep G is a DevOps engineer based in Chennai, India. He is open to relocation
 
 ## Experience
 
-Junior DevOps Engineer at Mittai Health Care Private Limited since July 2025. He handles platform, DevOps and IT single-handed: a production Kubernetes platform on Google Cloud, about 216 containers on three Linux servers, and about 140 company and client sites. Before that he was a DevOps intern at the same company from April to June 2025, when it was called Medify Software. He became full-time within three months.
+Junior DevOps Engineer at Mittai Health Care Private Limited from July 2025 to December 2026. He handled platform, DevOps and IT single-handed: a production Kubernetes platform on Google Cloud, about 216 containers on three Linux servers, and about 140 company and client sites. Before that he was a DevOps intern at the same company from April to June 2025, when it was called Medify Software. He became full-time within three months.
 
 ## Education
 

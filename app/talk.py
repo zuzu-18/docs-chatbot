@@ -24,7 +24,7 @@ SMALL_TALK = [(re.compile(pattern), reply) for pattern, reply in [
 # One question that each note answers, so every suggestion has an answer.
 SUGGEST = {
     "About Pradeep": "How can I contact him?",
-    "About Pradeep: Experience": "What is his current role?",
+    "About Pradeep: Experience": "Where has he worked?",
     "About Pradeep: Education": "Where did he study?",
     "About Pradeep: Skills": "What are his main skills?",
     "About Pradeep: AI tools": "Which AI tools does he use?",
