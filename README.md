@@ -26,7 +26,7 @@ It also runs on Google Cloud: `terraform/` sets up Cloud Run, Secret Manager and
 - On the free tier, Google may use questions and answers to improve its products. The page asks visitors to leave out anything private.
 - Google does not allow the free tier to serve visitors in the EEA, Switzerland or the UK, so the app declines questions from there.
 
-**Status:** search, limits, errors and the container are tested on every push. Those tests use a stand-in for Gemini.
+**Status:** search, limits, errors and the container are tested on every push. Those tests use a stand-in for Gemini. Real Gemini answers were checked by hand on 23 December 2026: 13 questions, including off-topic ones, one trick question, and facts the notes do not contain. It made nothing up.
 
 ## Run it locally, without Google
 

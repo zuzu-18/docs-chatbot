@@ -22,7 +22,7 @@ A three-tier app. GitHub Actions deploys to the idle side, tests it, then switch
 
 ## Serverless resume
 
-A resume site on Firebase Hosting with a visitor counter in a Cloud Run function and Firestore, built with Terraform. Code: github.com/zuzu-18/serverless-resume
+His resume as a website, live at serverless-resume.vercel.app. It is static HTML on Vercel. The code also holds a Google Cloud version, tested but not deployed: Firebase Hosting, a Cloud Run function and Firestore, built with Terraform. Code: github.com/zuzu-18/serverless-resume
 
 ## Status page
 

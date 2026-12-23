@@ -11,7 +11,8 @@ from . import ai, store
 
 DAILY_LIMIT = int(os.environ.get("DAILY_LIMIT", 200))
 PER_MINUTE = int(os.environ.get("PER_MINUTE", 6))
-MAX_DISTANCE = float(os.environ.get("MAX_DISTANCE", 0.5))
+# Tried on 20 real questions: related ones scored up to 0.394, off-topic ones from 0.417.
+MAX_DISTANCE = float(os.environ.get("MAX_DISTANCE", 0.41))
 # Google's terms do not allow the free tier to serve visitors in the EEA, Switzerland or the UK.
 FREE_TIER_EXCLUDES = set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE "
                          "IS LI NO CH GB".split())
